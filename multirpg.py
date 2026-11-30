@@ -262,20 +262,23 @@ def rawplayers3_cb(data, command, rtncd, out, err):
         RAW_PLAYERS.append(out)
         if int(rtncd) >= 0:
             my_player, all_players = get_stats("".join(RAW_PLAYERS))
-            if int(my_player['online']) == 1:
-                cash = check_finances(my_player)
-                cash = check_bet(all_players, my_player, cash)
-                cash, lowest = inventory(my_player, cash)
-                cash = hire_sidekicks(my_player, cash)
-                cash = upgradeitems(my_player, cash)
-                cash = upgradeitem(my_player, cash, lowest)
-                takeaction(my_player)
-                check_fight(all_players, my_player)
-                check_alignment(my_player)
-                my_display(my_player, lowest)
-            else:
-                weechat.prnt(SCRIPTBUFFER, f"{RED_BLACK}WARNING: offline")
-                weechat.prnt(SCRIPTBUFFER, "")
+            try:
+                if int(my_player['online']) == 1:
+                    cash = check_finances(my_player)
+                    cash = check_bet(all_players, my_player, cash)
+                    cash, lowest = inventory(my_player, cash)
+                    cash = hire_sidekicks(my_player, cash)
+                    cash = upgradeitems(my_player, cash)
+                    cash = upgradeitem(my_player, cash, lowest)
+                    takeaction(my_player)
+                    check_fight(all_players, my_player)
+                    check_alignment(my_player)
+                    my_display(my_player, lowest)
+                else:
+                    weechat.prnt(SCRIPTBUFFER, f"{RED_BLACK}WARNING: offline")
+                    weechat.prnt(SCRIPTBUFFER, "")
+            except:
+                weechat.command("", "/script reload multirpg.py")
             time_now = int(time.time())
             if int(my_player['level']) > 9:
                 a_time = bar_time(int(my_player['regentm']), time_now)
@@ -553,7 +556,10 @@ def msgparser(data, bufferp, tm, tags, display, is_hilight, prefix, msg):
     if stripped.startswith(nickname):
         weechat.prnt(SCRIPTBUFFER, msg)
         weechat.prnt(SCRIPTBUFFER, "")
-    if stripped.startswith("Next Event:"):
+    elif stripped.startswith("Next Event:"):
+        weechat.prnt(SCRIPTBUFFER, msg)
+        weechat.prnt(SCRIPTBUFFER, "")
+    elif "battle" in stripped and nickname in stripped:
         weechat.prnt(SCRIPTBUFFER, msg)
         weechat.prnt(SCRIPTBUFFER, "")
     for event in tournaments:
@@ -566,7 +572,7 @@ def msgparser(data, bufferp, tm, tags, display, is_hilight, prefix, msg):
 # initialise variables
 SCRIPT_NAME = 'multirpg'
 SCRIPT_AUTHOR = 'drwhitehouse and contributors'
-SCRIPT_VERSION = '8.9.4'
+SCRIPT_VERSION = '8.9.5'
 SCRIPT_LICENSE = 'GPL3'
 SCRIPT_DESC = 'fully automatic multirpg playing script'
 CONFIG_FILE_NAME = "multirpg"
